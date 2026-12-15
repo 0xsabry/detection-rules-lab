@@ -1,5 +1,8 @@
 title: Interactive Shell Spawned Via Sudo
-id: drl-007
+name: drl-007
+id: 9429bf8a-6bf9-53da-a4d1-a57aefccf345
+author: Mohamed Sabry Hamdan
+status: test
 level: medium
 logsource:
   product: linux
@@ -10,5 +13,5 @@ detection:
     command|contains: /bin/bash
   condition: selection
 tags:
-  - attack.privilege_escalation
+  - attack.privilege-escalation
   - attack.t1548.003

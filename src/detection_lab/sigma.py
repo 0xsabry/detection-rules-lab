@@ -29,6 +29,7 @@ class SigmaRule:
     condition: str
     tags: list[str] = field(default_factory=list)
     path: str = ""
+    uuid: str = ""
 
     @property
     def mitre_techniques(self) -> list[str]:
@@ -74,7 +75,8 @@ def load_rule(path: Path) -> SigmaRule:
     detection = data.get("detection", {})
     return SigmaRule(
         title=data.get("title", ""),
-        rule_id=data.get("id", ""),
+        rule_id=data.get("name") or data.get("id", ""),
+        uuid=data.get("id", ""),
         level=data.get("level", ""),
         logsource=data.get("logsource", {}),
         selection=detection.get("selection", {}),
@@ -92,6 +94,8 @@ def validate_rule(rule: SigmaRule) -> list[str]:
         errors.append("missing title")
     if not rule.rule_id:
         errors.append("missing id")
+    if rule.uuid and not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", rule.uuid):
+        errors.append("id is not a UUID (sigma-cli requirement)")
     if rule.level not in VALID_LEVELS:
         errors.append(f"invalid level: {rule.level!r}")
     if not rule.logsource:

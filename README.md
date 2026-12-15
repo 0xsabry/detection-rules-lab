@@ -7,6 +7,27 @@ asserted. Python 3 standard library only.
 
 **Author:** Mohamed Sabry Hamdan — SOC Analyst L1 candidate, Egypt.
 
+## Evidence
+
+Screenshots and video recorded from a real terminal running the real
+tools, 15 Dec 2026. Full literal outputs and install commands:
+[EVIDENCE.md](EVIDENCE.md). Video: [demo.mp4](docs/evidence/demo.mp4).
+
+Real YARA 4.5.0 scanning the 12 sample files in `samples/` — all 6
+positives matched, none of the 6 negatives did:
+
+![Real YARA 4.5.0 scan](docs/evidence/yara-real.png)
+
+Real sigma-cli 4.2.0 validating the 7 Sigma rules — 0 errors, 0 issues:
+
+![Real sigma-cli check](docs/evidence/sigma-real.png)
+
+![Recorded terminal demo](docs/evidence/demo.gif)
+
+Harness scoring (10 rules x 40 labelled cases) and the unit tests:
+
+![Harness and tests](docs/evidence/harness-tests.png)
+
 ## Problem
 
 Detection rules are usually published without evidence: no test cases, no
@@ -66,13 +87,13 @@ real-world detection rate.
 
 ## Honest limits
 
-- The Sigma evaluator is a teaching subset, not pySigma/sigma-cli; rules
-  use standard Sigma syntax for the supported constructs but have not been
-  converted to a SIEM backend query.
-- The YARA simulator does case-insensitive substring matching of plain
-  strings only — no hex strings, regexes, modules or modifiers. Real YARA
-  matching is case-sensitive by default; validate with the real engine
-  before operational use.
+- The built-in Sigma evaluator is a teaching subset; the rules themselves
+  pass real sigma-cli 4.2.0 `sigma check` (0 errors, 0 issues — see
+  Evidence) but have not been converted to a SIEM backend query.
+- The built-in YARA simulator does case-insensitive substring matching of
+  plain strings only — no hex strings, regexes, modules or modifiers. The
+  rules were additionally verified with the real YARA 4.5.0 engine over
+  `samples/` (6/6 positives matched, 0/6 negatives — see Evidence).
 - Fixtures are synthetic and small (4 cases/rule). They catch regressions
   and document intent; they do not measure production false-positive rates.
 - Rules are defensive detections only; no offensive tooling is included.

@@ -1,5 +1,8 @@
 title: Scheduled Task Created Via Schtasks
-id: drl-006
+name: drl-006
+id: 5e40a261-3903-53cb-b6b5-942f66b860a9
+author: Mohamed Sabry Hamdan
+status: test
 level: medium
 logsource:
   product: windows

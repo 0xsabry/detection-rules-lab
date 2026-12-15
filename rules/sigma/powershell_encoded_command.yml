@@ -1,5 +1,8 @@
 title: PowerShell Encoded Command Execution
-id: drl-002
+name: drl-002
+id: 7b8d88f9-2607-51b5-badd-c914329831c6
+author: Mohamed Sabry Hamdan
+status: test
 level: high
 logsource:
   product: windows
@@ -12,5 +15,5 @@ detection:
 tags:
   - attack.execution
   - attack.t1059.001
-  - attack.defense_evasion
+  - attack.stealth
   - attack.t1027

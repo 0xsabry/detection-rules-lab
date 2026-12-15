@@ -42,3 +42,43 @@ Command: `PYTHONPATH=src python3 -m detection_lab.harness`
 
 rules: 10  cases: 40  misclassified: 0  validation errors: 0
 ```
+
+## Real-tool verification (15 Dec 2026)
+
+Screenshots/video in `docs/evidence/` are recordings of a real terminal
+(xterm on Xvfb, scrot/ffmpeg x11grab), not rendered images. Tools:
+YARA 4.5.0 and sigma-cli 4.2.0, installed with
+`apt-get install yara` and `pip install sigma-cli`.
+
+```bash
+$ yara --version
+4.5.0
+$ for r in rules/yara/*.yar; do echo "== $r"; yara "$r" samples/; done
+== rules/yara/credential_dumping_strings.yar
+Credential_Dumping_Tool_Strings samples//positive-credential_dumping_tool_strings-1.txt
+Credential_Dumping_Tool_Strings samples//positive-credential_dumping_tool_strings-2.txt
+== rules/yara/php_webshell_eval.yar
+PHP_Webshell_Eval_Base64 samples//positive-php_webshell_eval_base64-2.txt
+PHP_Webshell_Eval_Base64 samples//positive-php_webshell_eval_base64-1.txt
+== rules/yara/ransom_note.yar
+Ransom_Note_Generic samples//positive-ransom_note_generic-1.txt
+Ransom_Note_Generic samples//positive-ransom_note_generic-2.txt
+```
+All 6 positive samples matched; none of the 6 negative samples did.
+
+```bash
+$ sigma version
+4.2.0 (online pypi.org: 4.2.0)
+$ sigma check rules/sigma/
+=== Summary ===
+Found 0 errors, 0 condition errors and 0 issues.
+No rule errors found.
+No condition errors found.
+No validation issues found.
+```
+Note: the first real sigma-cli run rejected the rules (non-UUID `id`,
+underscore ATT&CK tactic tags, specific instead of generic logsource).
+Rule IDs are now UUIDs (short name kept in `name:`), tactic tags use the
+current ATT&CK names, and the LSASS rule uses the generic
+`process_access` logsource. Harness numbers unchanged: 10 rules,
+40 cases, TP 20 / FP 0 / TN 20 / FN 0, 7 unit tests pass.

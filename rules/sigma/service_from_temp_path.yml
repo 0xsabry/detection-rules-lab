@@ -1,5 +1,8 @@
 title: Windows Service Created From Temp Directory
-id: drl-004
+name: drl-004
+id: f4b58c45-3018-57f4-8b6b-2539faa302cf
+author: Mohamed Sabry Hamdan
+status: test
 level: high
 logsource:
   product: windows

@@ -1,9 +1,12 @@
 title: LSASS Memory Access With Credential Dumping Rights
-id: drl-005
+name: drl-005
+id: 54bad533-b2f9-5caf-be22-d320f31dac8c
+author: Mohamed Sabry Hamdan
+status: test
 level: critical
 logsource:
+  category: process_access
   product: windows
-  service: sysmon
 detection:
   selection:
     EventID: 10
@@ -11,5 +14,5 @@ detection:
     GrantedAccess: 0x1010
   condition: selection
 tags:
-  - attack.credential_access
+  - attack.credential-access
   - attack.t1003.001

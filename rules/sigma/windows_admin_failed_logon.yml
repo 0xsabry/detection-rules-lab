@@ -1,5 +1,8 @@
 title: Failed Logon To Administrative Account
-id: drl-001
+name: drl-001
+id: 585cac1c-1f0c-5868-b903-e8a3c15222ce
+author: Mohamed Sabry Hamdan
+status: test
 level: medium
 logsource:
   product: windows
@@ -10,5 +13,5 @@ detection:
     Account|contains: admin
   condition: selection
 tags:
-  - attack.credential_access
+  - attack.credential-access
   - attack.t1110.001
