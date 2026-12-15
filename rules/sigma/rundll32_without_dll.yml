@@ -1,0 +1,15 @@
+title: Rundll32 Execution Without DLL Argument
+id: drl-003
+level: high
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    Image|endswith: rundll32.exe
+  filter:
+    CommandLine|contains: .dll
+  condition: selection and not filter
+tags:
+  - attack.defense_evasion
+  - attack.t1218.011

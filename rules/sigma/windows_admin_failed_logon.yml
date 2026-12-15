@@ -1,0 +1,14 @@
+title: Failed Logon To Administrative Account
+id: drl-001
+level: medium
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625
+    Account|contains: admin
+  condition: selection
+tags:
+  - attack.credential_access
+  - attack.t1110.001

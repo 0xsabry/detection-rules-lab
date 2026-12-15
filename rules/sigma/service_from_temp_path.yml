@@ -1,0 +1,14 @@
+title: Windows Service Created From Temp Directory
+id: drl-004
+level: high
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+    ImagePath|contains: \Temp\
+  condition: selection
+tags:
+  - attack.persistence
+  - attack.t1543.003

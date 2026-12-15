@@ -1,0 +1,16 @@
+title: PowerShell Encoded Command Execution
+id: drl-002
+level: high
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    Image|endswith: powershell.exe
+    CommandLine|contains: -enc
+  condition: selection
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.defense_evasion
+  - attack.t1027

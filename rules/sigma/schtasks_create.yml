@@ -1,0 +1,14 @@
+title: Scheduled Task Created Via Schtasks
+id: drl-006
+level: medium
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    Image|endswith: schtasks.exe
+    CommandLine|contains: /create
+  condition: selection
+tags:
+  - attack.persistence
+  - attack.t1053.005

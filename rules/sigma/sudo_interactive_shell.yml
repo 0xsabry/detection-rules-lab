@@ -1,0 +1,14 @@
+title: Interactive Shell Spawned Via Sudo
+id: drl-007
+level: medium
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    process: sudo
+    command|contains: /bin/bash
+  condition: selection
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.003
