@@ -101,3 +101,27 @@ real-world detection rate.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+## Running the harness: reading the output
+
+From the repository root (Python 3, standard library only):
+
+```bash
+PYTHONPATH=src python3 -m detection_lab.harness
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+The harness validates every rule, scores it against its labelled fixtures
+(2 positive + 2 negative per rule) and prints a per-rule TP/FP/TN/FN table
+with a TOTAL row. Treat it as a regression gate:
+
+- **FP > 0** — a rule now matches a negative fixture; check that case before
+  widening any selection.
+- **FN > 0** — a positive fixture no longer matches; the rule was probably
+  narrowed too far.
+- The exit code is non-zero on any validation error or misclassified
+  fixture, so CI fails the same way your terminal does.
+
+When adding a rule, add its positive and negative fixtures in the same
+change and re-run both commands: the fixtures document the intended
+behaviour, and 100% accuracy means "matches its own fixtures", not a
+real-world detection rate.
