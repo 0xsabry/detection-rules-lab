@@ -1,9 +1,10 @@
-title: LSASS Memory Access With Credential Dumping Rights
+title: Candidate Credential Access - LSASS Access With 0x1010 GrantedAccess (Heuristic)
 name: drl-005
 id: 54bad533-b2f9-5caf-be22-d320f31dac8c
 author: Mohamed Sabry Hamdan
 status: test
-level: critical
+description: Candidate credential-access signal only. Matches Sysmon EventID 10 process access to lsass.exe with GrantedAccess exactly 0x1010 (PROCESS_QUERY_INFORMATION | PROCESS_VM_READ), a heuristic associated with credential dumping. A match is not proof of dumping - legitimate security, backup, monitoring and debugging tools can request the same access. Other access masks seen in credential-access activity (for example 0x1410, 0x1038 and 0x1fffff) are NOT covered by this rule; only the exact 0x1010 mask fires.
+level: high
 logsource:
   category: process_access
   product: windows
@@ -11,8 +12,10 @@ detection:
   selection:
     EventID: 10
     TargetImage|endswith: lsass.exe
-    GrantedAccess: 0x1010
+    GrantedAccess: '0x1010'
   condition: selection
+falsepositives:
+  - Legitimate security, backup, monitoring or debugging tools opening lsass.exe with 0x1010 access
 tags:
   - attack.credential-access
   - attack.t1003.001

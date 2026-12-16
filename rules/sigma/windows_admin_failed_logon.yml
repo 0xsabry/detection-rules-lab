@@ -10,7 +10,7 @@ logsource:
 detection:
   selection:
     EventID: 4625
-    Account|contains: admin
+    TargetUserName|contains: admin
   condition: selection
 tags:
   - attack.credential-access

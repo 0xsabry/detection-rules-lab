@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from detection_lab.harness import run_harness  # noqa: E402
-from detection_lab.sigma import SigmaRule, evaluate, validate_rule  # noqa: E402
+from detection_lab.sigma import SigmaRule, evaluate, load_rule, validate_rule  # noqa: E402
 from detection_lab.yara_lite import YaraRule, evaluate_yara, validate_yara_rule  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,10 +73,40 @@ class HarnessTests(unittest.TestCase):
         results, errors = run_harness(ROOT)
         self.assertEqual(errors, [])
         self.assertEqual(len(results), 10)  # 7 Sigma-style + 3 YARA
-        self.assertEqual(sum(r.total for r in results), 40)  # 28 + 12 fixtures
+        self.assertEqual(sum(r.total for r in results), 43)  # 31 + 12 fixtures
         self.assertEqual(sum(r.fp + r.fn for r in results), 0)
         for result in results:
             self.assertEqual(result.accuracy, 1.0, result.rule_id)
+
+
+class LsassRuleTests(unittest.TestCase):
+    """drl-005 is a candidate signal, not proof of credential dumping."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rule = load_rule(ROOT / "rules" / "sigma" / "lsass_memory_access.yml")
+
+    def test_candidate_wording_and_stable_id(self):
+        self.assertEqual(self.rule.rule_id, "drl-005")
+        self.assertEqual(self.rule.uuid,
+                         "54bad533-b2f9-5caf-be22-d320f31dac8c")
+        self.assertIn("Candidate", self.rule.title)
+        self.assertIn("Heuristic", self.rule.title)
+        self.assertEqual(self.rule.level, "high")
+
+    def test_description_qualifies_heuristic_and_uncovered_masks(self):
+        for text in ("Candidate credential-access signal", "0x1010",
+                     "not proof of dumping", "legitimate",
+                     "0x1410", "0x1038", "0x1fffff", "NOT covered"):
+            self.assertIn(text, self.rule.description)
+
+    def test_only_exact_0x1010_fires(self):
+        base = {"EventID": 10, "SourceImage": "C:\\Temp\\dump.exe",
+                "TargetImage": "C:\\Windows\\System32\\lsass.exe"}
+        self.assertTrue(evaluate(self.rule, {**base, "GrantedAccess": "0x1010"}))
+        for mask in ("0x1410", "0x1038", "0x1fffff", "0x1000"):
+            self.assertFalse(
+                evaluate(self.rule, {**base, "GrantedAccess": mask}), mask)
 
 
 if __name__ == "__main__":

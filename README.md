@@ -24,7 +24,8 @@ Real sigma-cli 4.2.0 validating the 7 Sigma rules — 0 errors, 0 issues:
 
 ![Recorded terminal demo](docs/evidence/demo.gif)
 
-Harness scoring (10 rules x 40 labelled cases) and the unit tests:
+Harness scoring (10 rules x 43 labelled cases) and the unit tests
+(screenshot predates the 16 Dec 2026 revision):
 
 ![Harness and tests](docs/evidence/harness-tests.png)
 
@@ -45,9 +46,18 @@ labelled fixtures on every run.
 | drl-002 | PowerShell encoded command | high | T1059.001, T1027 |
 | drl-003 | Rundll32 without DLL argument | high | T1218.011 |
 | drl-004 | Service created from Temp directory | high | T1543.003 |
-| drl-005 | LSASS access with dumping rights (0x1010) | critical | T1003.001 |
+| drl-005 | Candidate credential access: LSASS access with 0x1010 GrantedAccess (heuristic) | high | T1003.001 |
 | drl-006 | Scheduled task via schtasks /create | medium | T1053.005 |
 | drl-007 | Interactive shell via sudo | medium | T1548.003 |
+
+drl-005 is a candidate credential-access signal, not proof of credential
+dumping: it matches only the exact `GrantedAccess` mask `0x1010`
+(`PROCESS_QUERY_INFORMATION | PROCESS_VM_READ`) against `lsass.exe`, and
+legitimate security, backup, monitoring and debugging tools can match.
+Other masks seen in credential-access activity (`0x1410`, `0x1038`,
+`0x1fffff`) are not covered — negative fixtures pin that behaviour.
+Rule levels are manually configured triage priorities, not computed risk
+scores.
 
 **YARA rules** (`rules/yara/`, 3 rules): PHP webshell (`eval` +
 `base64_decode` + `$_REQUEST`, T1505.003), credential-dumping tool strings
@@ -70,18 +80,20 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 ## Results (actual run, see EVIDENCE.md)
 
-40 labelled fixture cases (28 Sigma-style events + 12 YARA samples;
-2 positive + 2 negative per rule):
+43 labelled fixture cases (31 Sigma-style events + 12 YARA samples;
+2 positive + 2 negative per rule, plus 3 extra drl-005 negatives for the
+uncovered access masks `0x1410`/`0x1038`/`0x1fffff`):
 
 ```text
 | Rule | TP | FP | TN | FN | Cases | Accuracy |
 |---|---:|---:|---:|---:|---:|---:|
-| drl-001 … drl-007 | 2 each | 0 | 2 each | 0 | 4 each | 100% |
+| drl-001 … drl-004, drl-006, drl-007 | 2 each | 0 | 2 each | 0 | 4 each | 100% |
+| drl-005 | 2 | 0 | 5 | 0 | 7 | 100% |
 | 3 YARA rules | 2 each | 0 | 2 each | 0 | 4 each | 100% |
-| TOTAL | 20 | 0 | 20 | 0 | 40 | 100% |
+| TOTAL | 20 | 0 | 23 | 0 | 43 | 100% |
 ```
 
-7 unit tests pass. 100% here means "matches its own fixtures" — the fixtures
+10 unit tests pass. 100% here means "matches its own fixtures" — the fixtures
 are small and hand-written, so this is a regression baseline, not a
 real-world detection rate.
 
@@ -101,27 +113,3 @@ real-world detection rate.
 ## License
 
 MIT — see [LICENSE](LICENSE).
-## Running the harness: reading the output
-
-From the repository root (Python 3, standard library only):
-
-```bash
-PYTHONPATH=src python3 -m detection_lab.harness
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-```
-
-The harness validates every rule, scores it against its labelled fixtures
-(2 positive + 2 negative per rule) and prints a per-rule TP/FP/TN/FN table
-with a TOTAL row. Treat it as a regression gate:
-
-- **FP > 0** — a rule now matches a negative fixture; check that case before
-  widening any selection.
-- **FN > 0** — a positive fixture no longer matches; the rule was probably
-  narrowed too far.
-- The exit code is non-zero on any validation error or misclassified
-  fixture, so CI fails the same way your terminal does.
-
-When adding a rule, add its positive and negative fixtures in the same
-change and re-run both commands: the fixtures document the intended
-behaviour, and 100% accuracy means "matches its own fixtures", not a
-real-world detection rate.

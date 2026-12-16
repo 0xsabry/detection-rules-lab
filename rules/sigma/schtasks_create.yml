@@ -9,6 +9,7 @@ logsource:
   service: sysmon
 detection:
   selection:
+    EventID: 1
     Image|endswith: schtasks.exe
     CommandLine|contains: /create
   condition: selection

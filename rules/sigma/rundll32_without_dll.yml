@@ -9,6 +9,7 @@ logsource:
   service: sysmon
 detection:
   selection:
+    EventID: 1
     Image|endswith: rundll32.exe
   filter:
     CommandLine|contains: .dll

@@ -28,6 +28,7 @@ class SigmaRule:
     filter_: dict[str, str]
     condition: str
     tags: list[str] = field(default_factory=list)
+    description: str = ""
     path: str = ""
     uuid: str = ""
 
@@ -56,6 +57,8 @@ def _parse_simple_yaml(text: str) -> dict:
             continue
         key, _, value = stripped.partition(":")
         key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
         while stack and indent <= stack[-1][0]:
             stack.pop()
         parent = stack[-1][1]
@@ -83,6 +86,7 @@ def load_rule(path: Path) -> SigmaRule:
         filter_=detection.get("filter", {}),
         condition=detection.get("condition", ""),
         tags=data.get("tags", []) if isinstance(data.get("tags"), list) else [],
+        description=data.get("description", "") if isinstance(data.get("description"), str) else "",
         path=str(path),
     )
 
