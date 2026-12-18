@@ -26,6 +26,32 @@ def make_sigma(**overrides) -> SigmaRule:
 
 
 class SigmaTests(unittest.TestCase):
+    def test_duplicate_yaml_mapping_key_is_rejected_with_line_number(self):
+        rule_text = """title: Duplicate key test
+id: 12345678-1234-1234-1234-123456789abc
+status: test
+level: high
+logsource:
+  product: windows
+detection:
+  selection:
+    EventID: 4625
+  selection:
+    User: SYSTEM
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "duplicate.yml"
+            path.write_text(rule_text, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"duplicate key 'selection' at line 10"):
+                load_rule(path)
+
+    def test_same_key_in_distinct_nested_mappings_is_allowed(self):
+        from detection_lab.sigma import _parse_simple_yaml
+
+        parsed = _parse_simple_yaml("logsource:\n  product: windows\n  service: security\ndetection:\n  selection:\n    product: test\n")
+        self.assertEqual(parsed["logsource"]["product"], "windows")
+        self.assertEqual(parsed["detection"]["selection"]["product"], "test")
+
     def test_valid_rule_passes(self):
         self.assertEqual(validate_rule(make_sigma()), [])
 
