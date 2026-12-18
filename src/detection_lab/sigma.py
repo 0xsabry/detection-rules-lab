@@ -42,7 +42,7 @@ def _parse_simple_yaml(text: str) -> dict:
     root: dict = {}
     stack: list[tuple[int, dict]] = [(-1, root)]
     current_list_key: tuple[dict, str] | None = None
-    for raw in text.splitlines():
+    for line_number, raw in enumerate(text.splitlines(), start=1):
         if not raw.strip() or raw.strip().startswith("#"):
             continue
         indent = len(raw) - len(raw.lstrip(" "))
@@ -62,6 +62,8 @@ def _parse_simple_yaml(text: str) -> dict:
         while stack and indent <= stack[-1][0]:
             stack.pop()
         parent = stack[-1][1]
+        if key in parent:
+            raise ValueError(f"duplicate key {key!r} at line {line_number}")
         if value == "":
             child: dict = {}
             parent[key] = child
