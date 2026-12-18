@@ -75,6 +75,13 @@ def run_harness(root: Path = ROOT) -> tuple[list[RuleResult], list[str]]:
         rule = load_yara_rule(path)
         for error in validate_yara_rule(rule):
             errors.append(f"{path.name}: {error}")
+        if rule.name in yara_rules:
+            previous = Path(yara_rules[rule.name].path).name
+            errors.append(
+                f"duplicate YARA rule name {rule.name!r}: "
+                f"{previous} and {path.name}"
+            )
+            continue
         yara_rules[rule.name] = rule
         results[rule.name] = RuleResult(rule.name, rule.meta.get("description", ""))
 

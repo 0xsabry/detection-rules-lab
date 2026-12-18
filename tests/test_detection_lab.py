@@ -1,6 +1,7 @@
 """Tests: rule validation, evaluator semantics, full harness scoring."""
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -77,6 +78,37 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(sum(r.fp + r.fn for r in results), 0)
         for result in results:
             self.assertEqual(result.accuracy, 1.0, result.rule_id)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "rules" / "sigma").mkdir(parents=True)
+            yara_dir = root / "rules" / "yara"
+            yara_dir.mkdir(parents=True)
+            fixtures = root / "fixtures"
+            fixtures.mkdir()
+            (fixtures / "sigma_cases.json").write_text("[]", encoding="utf-8")
+            (fixtures / "yara_samples.json").write_text("[]", encoding="utf-8")
+            rule = '''rule DuplicateRule {
+ meta:
+  description = "synthetic test rule"
+  mitre = "T1003.001"
+ strings:
+  $marker = "alpha"
+ condition:
+  any of them
+}
+'''
+            (yara_dir / "first.yar").write_text(rule, encoding="utf-8")
+            (yara_dir / "second.yar").write_text(
+                rule.replace("alpha", "bravo"), encoding="utf-8"
+            )
+
+            _, duplicate_errors = run_harness(root)
+            self.assertTrue(
+                any("duplicate YARA rule name 'DuplicateRule'" in error
+                    for error in duplicate_errors),
+                duplicate_errors,
+            )
 
 
 class LsassRuleTests(unittest.TestCase):
