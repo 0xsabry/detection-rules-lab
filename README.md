@@ -18,7 +18,10 @@ positives matched, none of the 6 negatives did:
 
 ![Real YARA 4.5.0 scan](docs/evidence/yara-real.png)
 
-Real sigma-cli 4.2.0 validating the 7 Sigma rules — 0 errors, 0 issues:
+Real sigma-cli 4.2.0 validating the 7 Sigma rules on 15 Dec 2026 —
+0 errors, 0 issues in that run. A 17 Dec 2026 re-run reported 0 errors,
+0 condition errors and 3 `SpecificInsteadOfGenericLogsourceIssue`
+warnings; see EVIDENCE.md for both dated results:
 
 ![Real sigma-cli check](docs/evidence/sigma-real.png)
 
@@ -100,8 +103,9 @@ real-world detection rate.
 ## Honest limits
 
 - The built-in Sigma evaluator is a teaching subset; the rules themselves
-  pass real sigma-cli 4.2.0 `sigma check` (0 errors, 0 issues — see
-  Evidence) but have not been converted to a SIEM backend query.
+  pass real sigma-cli 4.2.0 `sigma check` with 0 errors (the latest
+  17 Dec 2026 re-run also reported 3 logsource issues — see Evidence)
+  but have not been converted to a SIEM backend query.
 - The built-in YARA simulator does case-insensitive substring matching of
   plain strings only — no hex strings, regexes, modules or modifiers. The
   rules were additionally verified with the real YARA 4.5.0 engine over

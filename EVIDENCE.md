@@ -98,6 +98,22 @@ a candidate-signal title, lowered its level from critical to high, and
 added a description/falsepositives note (rule `name` and UUID `id`
 unchanged); sigma-cli/YARA were not re-run for that wording change.
 
+Re-run on 17 Dec 2026 (sigma-cli 4.2.0, same 7 Sigma rules):
+
+```bash
+$ sigma check rules/sigma/
+=== Summary ===
+Found 0 errors, 0 condition errors and 3 issues.
+No rule errors found.
+No condition errors found.
+```
+
+All 3 issues are `SpecificInsteadOfGenericLogsourceIssue` (severity
+high) on `powershell_encoded_command.yml`, `rundll32_without_dll.yml`
+and `schtasks_create.yml`. This supersedes the 15 Dec 2026
+"0 issues" result above as the current state; both dated runs are
+kept here rather than rewriting the earlier record.
+
 ## Real-dataset execution — EVTX-ATTACK-SAMPLES via Zircolite (16 Dec 2026)
 
 Zircolite 4.11.0, native Sigma YAML (pySigma, sysmon + windows-logsources
