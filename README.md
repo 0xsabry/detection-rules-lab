@@ -70,7 +70,8 @@ scores.
 (field modifiers `|contains`/`|endswith`/`|startswith`, `selection` and
 `selection and not filter` conditions), a minimal YARA string-rule
 simulator (`all/any/N of them`), structural validation (required fields,
-valid levels, MITRE tags, unique IDs), and per-rule TP/FP/TN/FN scoring.
+valid levels, MITRE tags, unique Sigma IDs and YARA rule names), and per-rule
+TP/FP/TN/FN scoring.
 Exit code is non-zero on any validation error or misclassified fixture, so
 it can gate CI.
 
