@@ -16,6 +16,7 @@ from pathlib import Path
 REQUIRED_FIELDS = ("title", "id", "level", "logsource", "detection")
 VALID_LEVELS = {"informational", "low", "medium", "high", "critical"}
 _MITRE_TAG = re.compile(r"^attack\.t\d{4}(\.\d{3})?$")
+_BLOCK_SCALAR = re.compile(r"^[|>](?:[+-][1-9]?|[1-9][+-]?)?$")
 
 
 @dataclass
@@ -49,6 +50,14 @@ def _parse_simple_yaml(text: str) -> dict:
         stripped = raw.strip()
         if stripped.startswith("- "):
             item = stripped[2:].strip()
+            if item.startswith(("{", "[")):
+                raise ValueError(
+                    f"unsupported YAML flow collection at line {line_number}"
+                )
+            if _BLOCK_SCALAR.fullmatch(item):
+                raise ValueError(
+                    f"unsupported YAML block scalar at line {line_number}"
+                )
             if item.startswith(("&", "*", "!")):
                 raise ValueError(
                     f"unsupported YAML anchor, alias, or tag at line {line_number}"
@@ -62,11 +71,21 @@ def _parse_simple_yaml(text: str) -> dict:
             continue
         key, _, value = stripped.partition(":")
         key, value = key.strip(), value.strip()
-        if value.startswith(("&", "*", "!")):
+        quoted = (len(value) >= 2 and value[0] == value[-1]
+                  and value[0] in ("'", '"'))
+        if not quoted and value.startswith(("{", "[")):
+            raise ValueError(
+                f"unsupported YAML flow collection at line {line_number}"
+            )
+        if not quoted and _BLOCK_SCALAR.fullmatch(value):
+            raise ValueError(
+                f"unsupported YAML block scalar at line {line_number}"
+            )
+        if not quoted and value.startswith(("&", "*", "!")):
             raise ValueError(
                 f"unsupported YAML anchor, alias, or tag at line {line_number}"
             )
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+        if quoted:
             value = value[1:-1]
         while stack and indent <= stack[-1][0]:
             stack.pop()

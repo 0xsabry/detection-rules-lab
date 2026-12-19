@@ -66,8 +66,34 @@ detection:
     def test_quoted_yaml_indicator_characters_remain_plain_text(self):
         from detection_lab.sigma import _parse_simple_yaml
 
-        parsed = _parse_simple_yaml('title: "* literal text"\n')
+        parsed = _parse_simple_yaml(
+            'title: "* literal text"\n'
+            'description: "|"\n'
+            'selection: "{literal}"\n'
+        )
         self.assertEqual(parsed["title"], "* literal text")
+        self.assertEqual(parsed["description"], "|")
+        self.assertEqual(parsed["selection"], "{literal}")
+
+    def test_flow_collections_are_rejected_with_line_number(self):
+        from detection_lab.sigma import _parse_simple_yaml
+
+        for value in ("{EventID: 4625}", "[4625, 4624]"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(
+                    ValueError, r"unsupported YAML flow collection at line 2"
+                ):
+                    _parse_simple_yaml(f"detection:\n  selection: {value}\n")
+
+    def test_block_scalar_indicators_are_rejected_with_line_number(self):
+        from detection_lab.sigma import _parse_simple_yaml
+
+        for value in ("|", ">", "|-", ">+", "|2-", ">+2"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(
+                    ValueError, r"unsupported YAML block scalar at line 2"
+                ):
+                    _parse_simple_yaml(f"description: value\ndescription: {value}\n")
 
     def test_valid_rule_passes(self):
         self.assertEqual(validate_rule(make_sigma()), [])
