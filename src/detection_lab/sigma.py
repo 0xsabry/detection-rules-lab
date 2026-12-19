@@ -48,15 +48,24 @@ def _parse_simple_yaml(text: str) -> dict:
         indent = len(raw) - len(raw.lstrip(" "))
         stripped = raw.strip()
         if stripped.startswith("- "):
+            item = stripped[2:].strip()
+            if item.startswith(("&", "*", "!")):
+                raise ValueError(
+                    f"unsupported YAML anchor, alias, or tag at line {line_number}"
+                )
             if current_list_key is None:
                 raise ValueError(f"list item without a key: {raw!r}")
             container, key = current_list_key
             if not isinstance(container.get(key), list):
                 container[key] = []
-            container[key].append(stripped[2:].strip())
+            container[key].append(item)
             continue
         key, _, value = stripped.partition(":")
         key, value = key.strip(), value.strip()
+        if value.startswith(("&", "*", "!")):
+            raise ValueError(
+                f"unsupported YAML anchor, alias, or tag at line {line_number}"
+            )
         if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
             value = value[1:-1]
         while stack and indent <= stack[-1][0]:

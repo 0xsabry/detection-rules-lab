@@ -52,6 +52,23 @@ detection:
         self.assertEqual(parsed["logsource"]["product"], "windows")
         self.assertEqual(parsed["detection"]["selection"]["product"], "test")
 
+    def test_unsupported_yaml_anchors_aliases_and_tags_are_rejected(self):
+        from detection_lab.sigma import _parse_simple_yaml
+
+        for value in ("&base", "*missing", "!custom value"):
+            with self.subTest(value=value):
+                text = f"detection:\n  selection: {value}\n"
+                with self.assertRaisesRegex(
+                    ValueError, r"unsupported YAML anchor, alias, or tag at line 2"
+                ):
+                    _parse_simple_yaml(text)
+
+    def test_quoted_yaml_indicator_characters_remain_plain_text(self):
+        from detection_lab.sigma import _parse_simple_yaml
+
+        parsed = _parse_simple_yaml('title: "* literal text"\n')
+        self.assertEqual(parsed["title"], "* literal text")
+
     def test_valid_rule_passes(self):
         self.assertEqual(validate_rule(make_sigma()), [])
 

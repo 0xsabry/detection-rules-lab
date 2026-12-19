@@ -71,7 +71,8 @@ scores.
 `selection and not filter` conditions), a minimal YARA string-rule
 simulator (`all/any/N of them`), structural validation (required fields,
 valid levels, MITRE tags, unique Sigma IDs and YARA rule names, duplicate YAML
-mapping-key rejection), and per-rule
+mapping-key rejection, and explicit rejection of unsupported YAML anchors,
+aliases, and tags), and per-rule
 TP/FP/TN/FN scoring.
 Exit code is non-zero on any validation error or misclassified fixture, so
 it can gate CI.
